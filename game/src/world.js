@@ -15,6 +15,7 @@ export function createWorld(random) {
   let targets = [];
   let particles = [];
   let floats = [];
+  let welds = [];
   let score = 0;
   let built = 0;
   let nextId = 1;
@@ -132,7 +133,9 @@ export function createWorld(random) {
 
   /** Link two points with a constraint at their current distance. */
   function connectPoints(pa, pb, type = 'rod', stiffness = 1) {
-    return physics.addConstraint(pa, pb, Math.hypot(pb.x - pa.x, pb.y - pa.y), type, stiffness);
+    const c = physics.addConstraint(pa, pb, Math.hypot(pb.x - pa.x, pb.y - pa.y), type, stiffness);
+    if (type === 'rod') welds.push({ a: pa, b: pb });
+    return c;
   }
 
   function explodeAt(x, y, power = 12) {
@@ -141,7 +144,7 @@ export function createWorld(random) {
     burst(x, y, '#e2574c', 18, 320);
     burst(x, y, '#5a5a5a', 12, 180);
     shake = 10;
-    floats.push({ x, y: y - 30, text: 'BOOM!', life: 0.9, color: '#e2574c' });
+    floats.push({ x, y: y - 30, text: 'BOOM!', life: 1.4, color: '#e2574c' });
   }
 
   function removeBody(body) {
@@ -182,6 +185,7 @@ export function createWorld(random) {
     for (const body of [...bodies]) removeBody(body);
     particles = [];
     floats = [];
+    welds = [];
     score = 0;
     built = 0;
   }
@@ -217,7 +221,7 @@ export function createWorld(random) {
         score += TARGET_SCORE;
         burst(cx, cy, '#f2c14e', 30, 380);
         burst(cx, cy, '#fff3b0', 16, 260);
-        floats.push({ x: cx, y: cy - 40, text: `+${TARGET_SCORE}`, life: 1.1, color: '#f2c14e' });
+        floats.push({ x: cx, y: cy - 40, text: `+${TARGET_SCORE}`, life: 1.8, color: '#f2c14e' });
       }
     }
     for (const p of particles) {
@@ -248,6 +252,7 @@ export function createWorld(random) {
     get targets() { return targets; },
     get particles() { return particles; },
     get floats() { return floats; },
+    get welds() { return welds; },
     get score() { return score; },
     get built() { return built; },
     get shake() { return shake; },

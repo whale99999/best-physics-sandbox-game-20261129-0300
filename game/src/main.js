@@ -73,11 +73,14 @@ function launchVehicles() {
   }
 }
 
+/** The shot camera: screenshots frame the action tighter than live play. */
+const SHOT_CAMERA = { scale: 1.15, cx: 620, cy: 480 };
+
 function runShot(name) {
   const scene = stageShot(name, world);
   let painted = 0;
   function paint() {
-    renderer.draw(world, shotInput, scene.screen, scene.best, 0);
+    renderer.draw(world, shotInput, scene.screen, scene.best, 0, SHOT_CAMERA);
     painted += 1;
     if (painted < 2) requestAnimationFrame(paint);
     else window.__shotReady = true;

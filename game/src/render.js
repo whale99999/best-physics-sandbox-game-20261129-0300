@@ -370,6 +370,25 @@ export function createRenderer(canvas) {
     ctx.restore();
   }
 
+  /** Weld bolts: the joints that hold built things together, drawn so a
+   * bridge joint or a wheel axle reads as attached, not floating. */
+  function drawWelds(world) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(34, 48, 60, 0.55)';
+    ctx.lineWidth = 3;
+    for (const w of world.welds) {
+      ctx.beginPath();
+      ctx.moveTo(w.a.x, w.a.y);
+      ctx.lineTo(w.b.x, w.b.y);
+      ctx.stroke();
+      ctx.fillStyle = '#2e3440';
+      ctx.beginPath();
+      ctx.arc((w.a.x + w.b.x) / 2, (w.a.y + w.b.y) / 2, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawParticles(world) {
     for (const p of world.particles) {
       ctx.globalAlpha = Math.max(0, p.life / p.max);
@@ -383,8 +402,11 @@ export function createRenderer(canvas) {
       ctx.globalAlpha = Math.max(0, f.life);
       ctx.font = 'bold 22px sans-serif';
       ctx.textAlign = 'center';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(34, 48, 60, 0.85)';
+      ctx.strokeText(f.text, f.x, f.y - (1.8 - f.life) * 40);
       ctx.fillStyle = f.color;
-      ctx.fillText(f.text, f.x, f.y - (1.1 - f.life) * 40);
+      ctx.fillText(f.text, f.x, f.y - (1.8 - f.life) * 40);
     }
     ctx.globalAlpha = 1;
   }
@@ -423,13 +445,22 @@ export function createRenderer(canvas) {
     ctx.restore();
   }
 
-  function draw(world, input, screen, best, time) {
+  function draw(world, input, screen, best, time, camera = null) {
     ctx.save();
     if (world.shake > 0) {
       ctx.translate((Math.random() - 0.5) * world.shake, (Math.random() - 0.5) * world.shake);
     }
+    // A shot camera frames the action tighter (screenshots only): the
+    // world layer scales around its centre while the toolbar, score and
+    // bottom bar stay put, so the sky stops eating half the frame.
+    if (camera) {
+      ctx.translate(camera.cx, camera.cy);
+      ctx.scale(camera.scale, camera.scale);
+      ctx.translate(-camera.cx, -camera.cy);
+    }
     drawBackground(time);
     for (const body of world.bodies) drawBody(body);
+    drawWelds(world);
     drawParticles(world);
     ctx.restore();
     drawToolbar(input);
